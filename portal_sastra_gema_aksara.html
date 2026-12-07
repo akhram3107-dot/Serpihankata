@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gema Aksara - Portal Sastra & Karya Kreatif</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#d97706',
+              goldLight: '#f59e0b',
+              crimson: '#e11d48',
+              emerald: '#10b981',
+              violet: '#8b5cf6',
+              darkBg: '#0b0f19',
+              darkCard: '#111827',
+              darkBorder: '#1f2937'
+            }
+          },
+          fontFamily: {
+            serifHeading: ['Cinzel', 'serif'],
+            serifBody: ['Lora', 'serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Smooth Scrollbar & Selection */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b0f19;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1f2937;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #374151;
+    }
+    ::selection {
+      background: rgba(217, 119, 6, 0.3);
+      color: #fef08a;
+    }
+    .text-glow {
+      text-shadow: 0 0 15px rgba(217, 119, 6, 0.4);
+    }
+    .custom-accent-text { color: var(--accent-color, #d97706); }
+    .custom-accent-bg { background-color: var(--accent-color, #d97706); }
+    .custom-accent-border { border-color: var(--accent-color, #d97706); }
+  </style>
+</head>
+<body class="bg-brand-darkBg text-gray-200 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-amber-900 selection:text-amber-200">
+
+  <!-- APP CONTAINER -->
+  <div id="app">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="sticky top-0 z-40 bg-brand-darkBg/90 backdrop-blur-md border-b border-gray-800 transition-all">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        
+        <!-- Brand Logo & Name -->
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="app.showHome()">
+          <div class="w-10 h-10 rounded-lg custom-accent-bg flex items-center justify-center shadow-lg shadow-amber-900/20 text-gray-950 font-bold text-xl font-serifHeading">
+            GA
+          </div>
+          <div>
+            <h1 id="brand-title" class="text-2xl font-bold font-serifHeading tracking-wider text-gray-100 flex items-center gap-2">
+              Gema Aksara
+            </h1>
+            <p id="brand-tagline" class="text-xs text-gray-400 font-serifBody italic">Ruang Sunyi & Karya Sastra Modern</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center space-x-1 lg:space-x-2" id="nav-categories">
+          <!-- Rendered dynamically -->
+        </nav>
+
+        <!-- Header Controls -->
+        <div class="flex items-center space-x-3">
+          <!-- Search Toggle -->
+          <button onclick="app.toggleSearchModal()" class="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-gray-800 transition" title="Cari Karya">
+            <i data-lucide="search" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Bookmarks Button -->
+          <button onclick="app.showBookmarks()" class="p-2 text-gray-400 hover:text-amber-400 rounded-lg hover:bg-gray-800 transition relative" title="Karya Tersimpan">
+            <i data-lucide="bookmark" class="w-5 h-5"></i>
+            <span id="bookmark-badge" class="hidden absolute -top-1 -right-1 bg-amber-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+          </button>
+
+          <!-- Admin Quick Status / Button -->
+          <button id="admin-badge-btn" onclick="app.openAdminModal()" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-xs font-medium hover:bg-amber-500/20 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Mode Admin
+          </button>
+
+          <!-- Secret Hidden Admin Trigger (Subtle Icon) -->
+          <button onclick="app.openAdminModal()" class="p-2 text-gray-700 hover:text-gray-500 rounded-lg transition" title="Restricted Area">
+            <i data-lucide="lock" class="w-4 h-4"></i>
+          </button>
+
+          <!-- Mobile Menu Button -->
+          <button onclick="app.toggleMobileNav()" class="md:hidden p-2 text-gray-400 hover:text-white rounded-lg">
+            <i data-lucide="menu" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation Drawer -->
+      <div id="mobile-nav" class="hidden md:hidden bg-gray-900 border-b border-gray-800 px-4 py-4 space-y-2">
+        <div id="mobile-categories" class="flex flex-col space-y-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </header>
+
+    <!-- SEARCH MODAL -->
+    <div id="search-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+      <div class="bg-gray-900 border border-gray-800 w-full max-w-2xl rounded-xl p-4 shadow-2xl">
+        <div class="flex items-center border-b border-gray-800 pb-3">
+          <i data-lucide="search" class="w-5 h-5 text-gray-400 mr-3"></i>
+          <input type="text" id="search-input" oninput="app.handleSearch()" placeholder="Cari judul, penulis, atau kata kunci sastra..." class="bg-transparent text-gray-100 w-full focus:outline-none font-serifBody text-lg">
+          <button onclick="app.toggleSearchModal()" class="text-gray-400 hover:text-white p-1">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="search-results" class="mt-4 max-h-96 overflow-y-auto space-y-2">
+          <!-- Search items -->
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow">
+      
+      <!-- HERO SECTION (Featured Article - Gema Santrin Style) -->
+      <section id="hero-section" class="mb-12">
+        <!-- Rendered dynamically -->
+      </section>
+
+      <!-- RUBRIK FILTER & TITLE -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between border-b border-gray-800 pb-4 mb-8 gap-4">
+        <div>
+          <h2 id="rubrik-active-title" class="text-2xl font-bold font-serifHeading text-gray-100 flex items-center gap-2">
+            <span class="w-2 h-6 custom-accent-bg rounded-full"></span> Semua Rubrik
+          </h2>
+          <p class="text-sm text-gray-400 mt-1">Jelajahi perenungan, bait puisi, dan narasi terbaik dari para pengarang.</p>
+        </div>
+
+        <!-- Filter Chips -->
+        <div id="filter-chips" class="flex flex-wrap gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- ARTICLES GRID -->
+      <section id="articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Rendered dynamically -->
+      </section>
+
+      <!-- EMPTY STATE -->
+      <div id="empty-state" class="hidden text-center py-16">
+        <i data-lucide="feather" class="w-12 h-12 text-gray-600 mx-auto mb-4 stroke-[1]"></i>
+        <h3 class="text-xl font-serifHeading text-gray-300">Belum ada karya di rubrik ini</h3>
+        <p class="text-gray-500 text-sm mt-1">Silakan pilih rubrik lain atau tambahkan karya baru melalui mode Admin.</p>
+      </div>
+
+    </main>
+
+    <!-- READER VIEW MODAL / PAGE -->
+    <div id="reader-view" class="hidden fixed inset-0 z-50 bg-brand-darkBg overflow-y-auto">
+      <!-- Floating Reader Control Bar -->
+      <div class="sticky top-0 z-50 bg-gray-900/90 backdrop-blur border-b border-gray-800 py-3 px-4 sm:px-8 flex items-center justify-between">
+        <button onclick="app.closeReaderView()" class="flex items-center gap-2 text-gray-400 hover:text-white transition font-medium text-sm">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali
+        </button>
+
+        <!-- Reader Styling Controls -->
+        <div class="flex items-center space-x-2 bg-gray-950 p-1.5 rounded-lg border border-gray-800 text-xs">
+          <!-- Font Size -->
+          <button onclick="app.adjustFontSize('sm')" class="px-2 py-1 rounded text-gray-400 hover:text-white hover:bg-gray-800">A-</button>
+          <button onclick="app.adjustFontSize('md')" class="px-2 py-1 rounded text-gray-400 hover:text-white hover:bg-gray-800">A</button>
+          <button onclick="app.adjustFontSize('lg')" class="px-2 py-1 rounded text-gray-400 hover:text-white hover:bg-gray-800">A+</button>
+
+          <span class="w-px h-4 bg-gray-800"></span>
+
+          <!-- Font Family -->
+          <button onclick="app.setReaderFont('serif')" id="btn-font-serif" class="px-2 py-1 rounded text-amber-400 bg-gray-800 font-serifBody">Serif</button>
+          <button onclick="app.setReaderFont('sans')" id="btn-font-sans" class="px-2 py-1 rounded text-gray-400 hover:text-white font-sans">Sans</button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button id="reader-bookmark-btn" onclick="app.toggleBookmarkCurrent()" class="p-2 text-gray-400 hover:text-amber-400 rounded-lg hover:bg-gray-800 transition">
+            <i data-lucide="bookmark" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reader Article Content Container -->
+      <article class="max-w-3xl mx-auto px-6 py-12">
+        <div class="text-center mb-10">
+          <span id="reader-rubrik" class="inline-block px-3 py-1 rounded-full text-xs font-semibold tracking-widest uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20 mb-4">Rubrik</span>
+          <h1 id="reader-title" class="text-3xl sm:text-5xl font-bold font-serifHeading text-gray-100 leading-tight mb-4">Judul Karya</h1>
+          <div class="flex items-center justify-center gap-4 text-sm text-gray-400 font-serifBody italic">
+            <span id="reader-author" class="flex items-center gap-1.5"><i data-lucide="user" class="w-4 h-4"></i> Penulis</span>
+            <span>•</span>
+            <span id="reader-date" class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4"></i> Tanggal</span>
+          </div>
+        </div>
+
+        <div class="w-16 h-1 custom-accent-bg mx-auto mb-10 rounded-full opacity-60"></div>
+
+        <!-- Teks Utama Karya -->
+        <div id="reader-content" class="text-gray-200 leading-relaxed font-serifBody text-lg space-y-6 whitespace-pre-line selection:bg-amber-950 selection:text-amber-200">
+          <!-- Text inserted here -->
+        </div>
+
+        <!-- Footer Karya -->
+        <div class="mt-16 pt-8 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="text-sm text-gray-500 italic font-serifBody">
+            "Sastra adalah jiwa yang bersuara lewat keheningan kata."
+          </div>
+          <button onclick="app.closeReaderView()" class="px-6 py-2.5 rounded-lg custom-accent-bg text-gray-950 font-semibold hover:brightness-110 transition flex items-center gap-2">
+            Selesai Membaca <i data-lucide="check" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="admin-login-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-gray-900 border border-gray-800 w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+        <button onclick="app.closeAdminLoginModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div class="text-center mb-6">
+          <div class="w-12 h-12 rounded-full bg-amber-500/10 text-amber-400 mx-auto flex items-center justify-center mb-3">
+            <i data-lucide="key-round" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-xl font-bold font-serifHeading text-gray-100">Akses Pengelola Sastra</h3>
+          <p class="text-xs text-gray-400 mt-1">Masukkan kata sandi untuk masuk ke Dashboard Admin.</p>
+        </div>
+
+        <form onsubmit="app.handleAdminLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-gray-400 mb-1">Sandi Admin</label>
+            <input type="password" id="admin-pass-input" placeholder="Masukkan PIN / Sandi" class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500 text-center tracking-widest text-lg font-mono" required>
+          </div>
+          <div id="login-error" class="hidden text-xs text-red-400 text-center font-medium">
+            Sandi salah! (Default: <code class="bg-gray-800 px-1 py-0.5 rounded text-amber-300">admin123</code>)
+          </div>
+          <button type="submit" class="w-full py-3 rounded-lg custom-accent-bg text-gray-950 font-bold hover:brightness-110 transition">
+            Masuk Mode Admin
+          </button>
+        </form>
+        <p class="text-[11px] text-gray-500 text-center mt-4 italic">Sandi default: admin123</p>
+      </div>
+    </div>
+
+    <!-- ADMIN DASHBOARD PANEL MODAL -->
+    <div id="admin-dashboard-modal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md overflow-y-auto">
+      <div class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Header Dashboard -->
+        <div class="bg-gray-900 border border-gray-800 rounded-2xl p-6 mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 shadow-xl">
+          <div class="flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-xl custom-accent-bg text-gray-950 flex items-center justify-center font-bold text-xl">
+              <i data-lucide="shield" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold font-serifHeading text-gray-100">Panel Pengelola Sastra</h2>
+              <p class="text-xs text-gray-400">Atur konten, rubrik, identitas website, dan publikasikan karya baru.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="app.logoutAdmin()" class="px-4 py-2 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 hover:bg-red-500/20 text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="log-out" class="w-4 h-4"></i> Keluar Admin
+            </button>
+            <button onclick="app.closeAdminDashboard()" class="px-4 py-2 rounded-lg bg-gray-800 text-gray-200 hover:bg-gray-700 text-xs font-semibold transition flex items-center gap-1.5">
+              <i data-lucide="x" class="w-4 h-4"></i> Tutup
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Tabs & Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+          
+          <!-- Sidebar Navigation -->
+          <div class="space-y-2">
+            <button onclick="app.switchAdminTab('publish')" id="tab-btn-publish" class="w-full text-left px-4 py-3 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 font-medium text-sm flex items-center gap-3 transition">
+              <i data-lucide="pen-tool" class="w-4 h-4"></i> Upload / Tulis Karya
+            </button>
+            <button onclick="app.switchAdminTab('manage')" id="tab-btn-manage" class="w-full text-left px-4 py-3 rounded-xl bg-gray-900 text-gray-400 hover:text-white border border-gray-800 font-medium text-sm flex items-center gap-3 transition">
+              <i data-lucide="file-text" class="w-4 h-4"></i> Kelola Karya (<span id="total-articles-count">0</span>)
+            </button>
+            <button onclick="app.switchAdminTab('rubrik')" id="tab-btn-rubrik" class="w-full text-left px-4 py-3 rounded-xl bg-gray-900 text-gray-400 hover:text-white border border-gray-800 font-medium text-sm flex items-center gap-3 transition">
+              <i data-lucide="tags" class="w-4 h-4"></i> Kelola Rubrik
+            </button>
+            <button onclick="app.switchAdminTab('settings')" id="tab-btn-settings" class="w-full text-left px-4 py-3 rounded-xl bg-gray-900 text-gray-400 hover:text-white border border-gray-800 font-medium text-sm flex items-center gap-3 transition">
+              <i data-lucide="sliders" class="w-4 h-4"></i> Pengaturan Website
+            </button>
+          </div>
+
+          <!-- Main Dashboard Panel -->
+          <div class="lg:col-span-3 bg-gray-900 border border-gray-800 rounded-2xl p-6 shadow-xl">
+            
+            <!-- TAB 1: Upload / Tulis Karya Baru -->
+            <div id="tab-content-publish" class="space-y-6">
+              <h3 class="text-xl font-bold font-serifHeading text-gray-100 border-b border-gray-800 pb-3 flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-amber-400"></i> Terbitkan Karya Sastra Baru
+              </h3>
+              
+              <form onsubmit="app.handleSaveArticle(event)" class="space-y-4">
+                <input type="hidden" id="edit-article-id">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Judul Karya *</label>
+                    <input type="text" id="form-title" placeholder="Masukkan judul puisi/cerpen/esai" class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500" required>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Nama Penulis *</label>
+                    <input type="text" id="form-author" placeholder="Contoh: Chairil Anwar" class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500" required>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">Pilih Rubrik *</label>
+                    <select id="form-rubrik" class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500">
+                      <!-- Dynamically filled -->
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-gray-400 mb-1">URL Gambar Sampul (Opsional)</label>
+                    <input type="url" id="form-image" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-400 mb-1">Ringkasan / Cuplikan Singkat *</label>
+                  <input type="text" id="form-excerpt" placeholder="Cuplikan singkat 1-2 kalimat..." class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500" required>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-400 mb-1">Isi Lengkap Karya (Puisi / Prosa) *</label>
+                  <textarea id="form-content" rows="10" placeholder="Tulis atau tempelkan naskah karya di sini..." class="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 font-serifBody focus:outline-none focus:border-amber-500 leading-relaxed" required></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-gray-800">
+                  <button type="button" onclick="app.resetArticleForm()" class="px-5 py-2.5 rounded-lg border border-gray-800 text-gray-400 hover:text-white text-sm font-medium">Batal / Reset</button>
+                  <button type="submit" class="px-6 py-2.5 rounded-lg custom-accent-bg text-gray-950 font-bold hover:brightness-110 transition flex items-center gap-2">
+                    <i data-lucide="send" class="w-4 h-4"></i> Terbitkan Sekarang
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- TAB 2: Kelola Daftar Karya -->
+            <div id="tab-content-manage" class="hidden space-y-6">
+              <h3 class="text-xl font-bold font-serifHeading text-gray-100 border-b border-gray-800 pb-3">Daftar Karya Terbit</h3>
+              <div id="admin-articles-list" class="space-y-3">
+                <!-- Articles items with edit/delete -->
+              </div>
+            </div>
+
+            <!-- TAB 3: Kelola Rubrik -->
+            <div id="tab-content-rubrik" class="hidden space-y-6">
+              <h3 class="text-xl font-bold font-serifHeading text-gray-100 border-b border-gray-800 pb-3">Kelola Kategori Rubrik</h3>
+              
+              <!-- Add new Rubrik form -->
+              <div class="flex gap-3">
+                <input type="text" id="new-rubrik-input" placeholder="Nama Rubrik Baru (misal: Esai)" class="flex-grow px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500">
+                <button onclick="app.handleAddRubrik()" class="px-5 py-2.5 rounded-lg custom-accent-bg text-gray-950 font-bold hover:brightness-110 transition flex items-center gap-1">
+                  <i data-lucide="plus" class="w-4 h-4"></i> Tambah Rubrik
+                </button>
+              </div>
+
+              <div id="admin-rubrik-list" class="space-y-2 mt-4">
+                <!-- Rubrik items -->
+              </div>
+            </div>
+
+            <!-- TAB 4: Pengaturan Website -->
+            <div id="tab-content-settings" class="hidden space-y-6">
+              <h3 class="text-xl font-bold font-serifHeading text-gray-100 border-b border-gray-800 pb-3">Identitas & Tema Portal</h3>
+              
+              <form onsubmit="app.handleSaveSettings(event)" class="space-y-5">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-400 mb-1">Nama Website Sastra</label>
+                  <input type="text" id="setting-title" class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500" required>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-400 mb-1">Tagline Portal</label>
+                  <input type="text" id="setting-tagline" class="w-full px-4 py-2.5 bg-gray-950 border border-gray-800 rounded-lg text-gray-100 focus:outline-none focus:border-amber-500" required>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-gray-400 mb-2">Pilih Aksen Warna Portal</label>
+                  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <button type="button" onclick="app.setThemeAccent('#d97706')" class="p-3 rounded-xl border border-gray-800 bg-gray-950 flex items-center gap-2 hover:border-amber-500">
+                      <span class="w-4 h-4 rounded-full bg-amber-600"></span> Gold Amber
+                    </button>
+                    <button type="button" onclick="app.setThemeAccent('#e11d48')" class="p-3 rounded-xl border border-gray-800 bg-gray-950 flex items-center gap-2 hover:border-rose-500">
+                      <span class="w-4 h-4 rounded-full bg-rose-600"></span> Crimson Red
+                    </button>
+                    <button type="button" onclick="app.setThemeAccent('#10b981')" class="p-3 rounded-xl border border-gray-800 bg-gray-950 flex items-center gap-2 hover:border-emerald-500">
+                      <span class="w-4 h-4 rounded-full bg-emerald-600"></span> Emerald
+                    </button>
+                    <button type="button" onclick="app.setThemeAccent('#8b5cf6')" class="p-3 rounded-xl border border-gray-800 bg-gray-950 flex items-center gap-2 hover:border-violet-500">
+                      <span class="w-4 h-4 rounded-full bg-violet-600"></span> Violet
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-4 border-t border-gray-800 flex justify-end">
+                  <button type="submit" class="px-6 py-2.5 rounded-lg custom-accent-bg text-gray-950 font-bold hover:brightness-110 transition">
+                    Simpan Perubahan
+                  </button>
+                </div>
+              </form>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-gray-900 bg-gray-950 py-10 mt-16 text-gray-500 text-sm">
+      <div class="max-w-7xl mx-auto px-4 text-center space-y-4">
+        <div class="flex items-center justify-center space-x-2">
+          <span class="font-serifHeading text-gray-300 font-bold text-lg" id="footer-title">Gema Aksara</span>
+          <span>— Portal Karya Sastra & Diskusi Mandiri</span>
+        </div>
+        <p class="text-xs text-gray-600 max-w-lg mx-auto font-serifBody italic">"Kata adalah lentera di kegelapan; merawat sastra berarti merawat nurani kemanusiaan."</p>
+        
+        <div class="flex items-center justify-center gap-4 text-xs pt-2">
+          <a href="#" onclick="app.filterByRubrik('Semua'); return false;" class="hover:text-amber-400">Beranda</a>
+          <span>•</span>
+          <a href="#" onclick="app.showBookmarks(); return false;" class="hover:text-amber-400">Karya Favorit</a>
+          <span>•</span>
+          <!-- Subtle Admin Secret Access Trigger -->
+          <button onclick="app.openAdminModal()" class="text-gray-700 hover:text-gray-500 flex items-center gap-1">
+            <i data-lucide="key" class="w-3 h-3"></i> Admin Zone
+          </button>
+        </div>
+        
+        <p class="text-[11px] text-gray-700 pt-4">© 2026 Gema Aksara. Hak Cipta Dilindungi.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- APPLICATION JAVASCRIPT LOGIC -->
+  <script>
+    // Initial Mock Sastra Data
+    const INITIAL_DATA = {
+      siteTitle: "Gema Aksara",
+      siteTagline: "Ruang Sunyi & Karya Sastra Modern",
+      accentColor: "#d97706",
+      rubriks: ["Semua", "Puisi", "Cerpen", "Resensi", "Feature", "Kata-kata"],
+      articles: [
+        {
+          id: "art-1",
+          title: "Hujan di Penghujung Malam Oktober",
+          author: "Suryaningrat",
+          rubrik: "Puisi",
+          date: "04 Des 2026",
+          excerpt: "Bait perenungan tentang rintik hujan yang membawa kembali ingatan pada kata-kata yang tak sempat diucapkan.",
+          image: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=1200&q=80",
+          featured: true,
+          content: `Hujan turun seperti catatan lama yang dibaca ulang,
+Setiap rintiknya mengeja nama yang hampir terkikis waktu.
+Di atas meja kayu ini, segelas kopi telah mendingin,
+Menunggu percakapan yang tak pernah tiba.
+
+Apakah angin malam menyimpankan pesanmu?
+Atau ia hanya lewat, menggesik daun-daun jendela,
+Mengingatkan bahwa sunyi adalah rumah
+Bagi mereka yang tak pandai berpamitan.
+
+Kita pernah menjadi dua bait puisi dalam satu bait lagu,
+Kini tinggal desir basah di tanah yang sepi.`
+        },
+        {
+          id: "art-2",
+          title: "Lelaki yang Menjual Bayang-Bayang",
+          author: "Nabila Hapsari",
+          rubrik: "Cerpen",
+          date: "02 Des 2026",
+          excerpt: "Di sudut kota tua, seorang lelaki tua menawarkan bayang-bayang kenangan bagi siapa saja yang ingin melupakan masa lalu.",
+          image: "https://images.unsplash.com/photo-1478760329108-5c3ed9d495a0?auto=format&fit=crop&w=800&q=80",
+          featured: false,
+          content: `Lelaki itu duduk di pinggir trotoar dengan koper besi kusam di pangkuannya. Di papan kayu kecil di sampingnya tertulis: "Jual Beli Bayang-bayang dan Ingatan Kelam."
+
+Orang-orang menganggapnya gila, hingga suatu sore seorang perempuan muda bermata sembab mendatanginya. Perempuan itu ingin menjual bayang-bayang mantan kekasihnya yang selalu mengikutinya setiap kali lampu kamar dimatikan.
+
+"Apakah engkau yakin?" tanya lelaki tua itu suara serak seperti gesekan kertas amplas. "Sekali bayang-bayang ini dibeli, engkau tak akan pernah bisa mengingat wajahnya lagi, bahkan dalam mimpi terindahmu."
+
+Perempuan itu mengangguk tanpa ragu. Lelaki tua itu membuka kopernya, mengeluarkan cermin cembung kecil, dan mengarahkannya ke kaki sang perempuan...`
+        },
+        {
+          id: "art-3",
+          title: "Resensi: Keheningan yang Berbicara dalam Karya Mochtar Lubis",
+          author: "Ahmad Rifai",
+          rubrik: "Resensi",
+          date: "28 Nov 2026",
+          excerpt: "Sebuah ulasan mendalam mengenai gaya narasi dan keberanian kritik sosial dalam karya-karya klasik sastra Indonesia.",
+          image: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?auto=format&fit=crop&w=800&q=80",
+          featured: false,
+          content: `Membaca ulang karya-karya Mochtar Lubis di era digital memberikan sudut pandang yang mengejutkan segar. Keberaniannya menguliti kondisi psikologis masyarakat tak pernah kehilangan relevansinya.
+
+Dalam prosa-prosanya, Lubis tak sekadar bercerita; ia membedah dengan pisau bedah estetika. Karakter-karakternya kerap berada di persimpangan moral antara integritas diri dan himpitan realitas politik.
+
+Buku ini layak dibaca kembali oleh generasi muda yang ingin memahami akar sastra realisme Indonesia yang kokoh dan berani.`
+        },
+        {
+          id: "art-4",
+          title: "Jejak Langkah Penyair Rawa: Liputan Khusus",
+          author: "Tim Redaksi",
+          rubrik: "Feature",
+          date: "25 Nov 2026",
+          excerpt: "Menelusuri komunitas sastra pinggiran yang merawat tradisi lisan di tengah gempuran arus modernisasi.",
+          image: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=800&q=80",
+          featured: false,
+          content: `Di balik hiruk-pikuk pembangunan kota, di tepian sungai kecil yang tenang, berkumpul puluhan anak muda tiap akhir pekan. Tanpa mikrofon canggih atau panggung megah, mereka membaca sajak di bawah rindangnya pohon asam.
+
+Komunitas "Penyair Rawa" ini telah bertahan selama lebih dari delapan tahun. Mereka mempercayai bahwa sastra harus tetap membumi dan menyapa mereka yang terlupakan dalam catatan sejarah formal.`
+        },
+        {
+          id: "art-5",
+          title: "Fragmen Kata: Tentang Menunggu & Merelakan",
+          author: "Dian Sastroem",
+          rubrik: "Kata-kata",
+          date: "20 Nov 2026",
+          excerpt: "Kumpulan aforisme dan petikan kalimat singkat tentang arti keikhlasan dalam perjalanan waktu.",
+          image: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?auto=format&fit=crop&w=800&q=80",
+          featured: false,
+          content: `"Menunggu bukan tentang menghitung detik jam dinding, melainkan melatih hati agar tak retak ketika yang ditunggu tak pernah kembali."
+
+"Merelakan bukan tanda kekalahan, melainkan bukti bahwa engkau cukup dewasa untuk tidak menggenggam duri."`
+        }
+      ]
+    };
+
+    // MAIN APP OBJECT
+    class SastraApp {
+      constructor() {
+        this.data = this.loadData();
+        this.currentRubrik = "Semua";
+        this.currentArticle = null;
+        this.isAdminLoggedIn = false;
+        this.bookmarks = JSON.parse(localStorage.getItem('gema_bookmarks') || '[]');
+        this.readerFontSize = 'md';
+        this.readerFontFamily = 'serif';
+
+        this.init();
+      }
+
+      init() {
+        this.applyThemeAccent(this.data.accentColor);
+        this.renderHeader();
+        this.renderFilterChips();
+        this.renderContent();
+        this.updateBookmarkBadge();
+        lucide.createIcons();
+      }
+
+      // LocalStorage Sync
+      loadData() {
+        const stored = localStorage.getItem('gema_sastra_data');
+        if (stored) {
+          try { return JSON.parse(stored); } catch(e) { return INITIAL_DATA; }
+        }
+        localStorage.setItem('gema_sastra_data', JSON.stringify(INITIAL_DATA));
+        return INITIAL_DATA;
+      }
+
+      saveData() {
+        localStorage.setItem('gema_sastra_data', JSON.stringify(this.data));
+        this.renderHeader();
+        this.renderFilterChips();
+        this.renderContent();
+      }
+
+      // Theme Accent Customizer
+      setThemeAccent(color) {
+        this.data.accentColor = color;
+        this.saveData();
+        this.applyThemeAccent(color);
+      }
+
+      applyThemeAccent(color) {
+        document.documentElement.style.setProperty('--accent-color', color);
+      }
+
+      // Render Header Titles
+      renderHeader() {
+        document.getElementById('brand-title').innerText = this.data.siteTitle;
+        document.getElementById('brand-tagline').innerText = this.data.siteTagline;
+        document.getElementById('footer-title').innerText = this.data.siteTitle;
+        document.getElementById('setting-title').value = this.data.siteTitle;
+        document.getElementById('setting-tagline').value = this.data.siteTagline;
+      }
+
+      // Render Categories Nav & Chips
+      renderFilterChips() {
+        const navContainer = document.getElementById('nav-categories');
+        const mobileContainer = document.getElementById('mobile-categories');
+        const chipsContainer = document.getElementById('filter-chips');
+        const selectForm = document.getElementById('form-rubrik');
+
+        let navHTML = '';
+        let chipsHTML = '';
+        let selectHTML = '';
+
+        this.data.rubriks.forEach(rubrik => {
+          const isActive = this.currentRubrik === rubrik;
+          
+          // Header Nav Item
+          navHTML += `
+            <button onclick="app.filterByRubrik('${rubrik}')" class="px-3 py-1.5 rounded-lg text-sm font-medium transition ${
+              isActive ? 'custom-accent-bg text-gray-950 font-bold' : 'text-gray-300 hover:text-white hover:bg-gray-800'
+            }">
+              ${rubrik}
+            </button>
+          `;
+
+          // Filter Chips
+          chipsHTML += `
+            <button onclick="app.filterByRubrik('${rubrik}')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${
+              isActive ? 'custom-accent-bg text-gray-950 shadow-md' : 'bg-gray-900 border border-gray-800 text-gray-400 hover:text-white'
+            }">
+              ${rubrik}
+            </button>
+          `;
+
+          if (rubrik !== "Semua") {
+            selectHTML += `<option value="${rubrik}">${rubrik}</option>`;
+          }
+        });
+
+        navContainer.innerHTML = navHTML;
+        mobileContainer.innerHTML = navHTML;
+        chipsContainer.innerHTML = chipsHTML;
+        selectForm.innerHTML = selectHTML;
+      }
+
+      // Filter Logic
+      filterByRubrik(rubrikName) {
+        this.currentRubrik = rubrikName;
+        document.getElementById('rubrik-active-title').innerHTML = `
+          <span class="w-2 h-6 custom-accent-bg rounded-full"></span> Rubrik: ${rubrikName}
+        `;
+        this.renderFilterChips();
+        this.renderContent();
+      }
+
+      // Main Content Rendering (Hero + Grid)
+      renderContent() {
+        const heroSection = document.getElementById('hero-section');
+        const gridSection = document.getElementById('articles-grid');
+        const emptyState = document.getElementById('empty-state');
+
+        // Filter articles
+        let filtered = this.data.articles;
+        if (this.currentRubrik !== "Semua") {
+          filtered = this.data.articles.filter(a => a.rubrik === this.currentRubrik);
+        }
+
+        if (filtered.length === 0) {
+          heroSection.innerHTML = '';
+          gridSection.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        // Render Hero Section (Featured or First Article) only if 'Semua' is selected or first item matches
+        const featuredArticle = filtered.find(a => a.featured) || filtered[0];
+
+        if (this.currentRubrik === "Semua" && featuredArticle) {
+          heroSection.innerHTML = `
+            <div class="relative bg-gradient-to-r from-gray-950 via-gray-900 to-gray-950 border border-gray-800 rounded-2xl overflow-hidden shadow-2xl">
+              <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+                <div class="lg:col-span-7 p-6 sm:p-10 space-y-4">
+                  <div class="flex items-center space-x-2">
+                    <span class="px-3 py-1 rounded-full text-xs font-bold tracking-widest uppercase custom-accent-bg text-gray-950">
+                      Karya Utama • ${featuredArticle.rubrik}
+                    </span>
+                    <span class="text-xs text-gray-400 font-serifBody italic">${featuredArticle.date}</span>
+                  </div>
+                  <h2 onclick="app.openReaderView('${featuredArticle.id}')" class="text-3xl sm:text-4xl lg:text-5xl font-bold font-serifHeading text-gray-100 hover:text-amber-400 transition cursor-pointer leading-tight">
+                    ${featuredArticle.title}
+                  </h2>
+                  <p class="text-gray-300 font-serifBody text-base line-clamp-3 leading-relaxed">
+                    "${featuredArticle.excerpt}"
+                  </p>
+                  <div class="pt-4 flex items-center justify-between border-t border-gray-800/80">
+                    <span class="text-sm font-medium text-gray-400 font-serifBody">Oleh: <strong class="text-gray-200">${featuredArticle.author}</strong></span>
+                    <button onclick="app.openReaderView('${featuredArticle.id}')" class="px-5 py-2.5 rounded-lg custom-accent-bg text-gray-950 font-bold hover:brightness-110 transition flex items-center gap-2 text-sm shadow-lg">
+                      Baca Selengkapnya <i data-lucide="book-open" class="w-4 h-4"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="lg:col-span-5 h-64 lg:h-full min-h-[300px] relative overflow-hidden">
+                  <img src="${featuredArticle.image || 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d'}" alt="${featuredArticle.title}" class="w-full h-full object-cover opacity-80 hover:scale-105 transition duration-700">
+                  <div class="absolute inset-0 bg-gradient-to-t lg:bg-gradient-to-r from-gray-950 via-transparent to-transparent"></div>
+                </div>
+              </div>
+            </div>
+          `;
+          heroSection.classList.remove('hidden');
+        } else {
+          heroSection.innerHTML = '';
+          heroSection.classList.add('hidden');
+        }
+
+        // Render Articles Grid
+        let gridHTML = '';
+        filtered.forEach(art => {
+          gridHTML += `
+            <article class="bg-brand-darkCard border border-gray-800 rounded-xl overflow-hidden shadow-lg hover:border-gray-700 transition flex flex-col justify-between group">
+              <div>
+                <div class="h-48 relative overflow-hidden">
+                  <img src="${art.image || 'https://images.unsplash.com/photo-1516979187457-637abb4f9353'}" alt="${art.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500 opacity-85">
+                  <div class="absolute top-3 left-3">
+                    <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-gray-950/80 backdrop-blur text-amber-400 border border-amber-500/30">
+                      ${art.rubrik}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="p-6 space-y-3">
+                  <div class="text-xs text-gray-400 font-serifBody italic flex items-center gap-1">
+                    <i data-lucide="clock" class="w-3.5 h-3.5"></i> ${art.date}
+                  </div>
+                  <h3 onclick="app.openReaderView('${art.id}')" class="text-xl font-bold font-serifHeading text-gray-100 group-hover:text-amber-400 transition cursor-pointer leading-snug">
+                    ${art.title}
+                  </h3>
+                  <p class="text-gray-400 font-serifBody text-sm line-clamp-3 leading-relaxed">
+                    ${art.excerpt}
+                  </p>
+                </div>
+              </div>
+
+              <div class="px-6 py-4 bg-gray-950/50 border-t border-gray-800/80 flex items-center justify-between">
+                <span class="text-xs text-gray-400 font-serifBody">Oleh: <span class="text-gray-300 font-semibold">${art.author}</span></span>
+                <button onclick="app.openReaderView('${art.id}')" class="text-amber-400 hover:text-amber-300 text-xs font-bold flex items-center gap-1 transition">
+                  Baca Karya <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        });
+
+        gridSection.innerHTML = gridHTML;
+        lucide.createIcons();
+      }
+
+      // READER VIEW LOGIC
+      openReaderView(articleId) {
+        const article = this.data.articles.find(a => a.id === articleId);
+        if (!article) return;
+
+        this.currentArticle = article;
+        document.getElementById('reader-rubrik').innerText = article.rubrik;
+        document.getElementById('reader-title').innerText = article.title;
+        document.getElementById('reader-author').innerHTML = `<i data-lucide="user" class="w-4 h-4"></i> ${article.author}`;
+        document.getElementById('reader-date').innerHTML = `<i data-lucide="calendar" class="w-4 h-4"></i> ${article.date}`;
+        document.getElementById('reader-content').innerText = article.content;
+
+        this.updateReaderBookmarkStatus();
+
+        document.getElementById('reader-view').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        lucide.createIcons();
+      }
+
+      closeReaderView() {
+        document.getElementById('reader-view').classList.add('hidden');
+        document.body.style.overflow = 'auto';
+      }
+
+      adjustFontSize(size) {
+        const content = document.getElementById('reader-content');
+        this.readerFontSize = size;
+        if (size === 'sm') {
+          content.className = "text-gray-200 leading-relaxed font-serifBody text-base space-y-6 whitespace-pre-line";
+        } else if (size === 'md') {
+          content.className = "text-gray-200 leading-relaxed font-serifBody text-lg space-y-6 whitespace-pre-line";
+        } else if (size === 'lg') {
+          content.className = "text-gray-200 leading-relaxed font-serifBody text-2xl space-y-6 whitespace-pre-line";
+        }
+      }
+
+      setReaderFont(fontType) {
+        const content = document.getElementById('reader-content');
+        const btnSerif = document.getElementById('btn-font-serif');
+        const btnSans = document.getElementById('btn-font-sans');
+
+        if (fontType === 'serif') {
+          content.classList.remove('font-sans');
+          content.classList.add('font-serifBody');
+          btnSerif.className = "px-2 py-1 rounded text-amber-400 bg-gray-800 font-serifBody";
+          btnSans.className = "px-2 py-1 rounded text-gray-400 hover:text-white font-sans";
+        } else {
+          content.classList.remove('font-serifBody');
+          content.classList.add('font-sans');
+          btnSans.className = "px-2 py-1 rounded text-amber-400 bg-gray-800 font-sans";
+          btnSerif.className = "px-2 py-1 rounded text-gray-400 hover:text-white font-serifBody";
+        }
+      }
+
+      // BOOKMARKS LOGIC
+      toggleBookmarkCurrent() {
+        if (!this.currentArticle) return;
+        const index = this.bookmarks.indexOf(this.currentArticle.id);
+        if (index > -1) {
+          this.bookmarks.splice(index, 1);
+        } else {
+          this.bookmarks.push(this.currentArticle.id);
+        }
+        localStorage.setItem('gema_bookmarks', JSON.stringify(this.bookmarks));
+        this.updateBookmarkBadge();
+        this.updateReaderBookmarkStatus();
+      }
+
+      updateReaderBookmarkStatus() {
+        const btn = document.getElementById('reader-bookmark-btn');
+        if (!this.currentArticle) return;
+        const isBookmarked = this.bookmarks.includes(this.currentArticle.id);
+        if (isBookmarked) {
+          btn.classList.add('text-amber-400');
+          btn.classList.remove('text-gray-400');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-gray-400');
+        }
+      }
+
+      updateBookmarkBadge() {
+        const badge = document.getElementById('bookmark-badge');
+        if (this.bookmarks.length > 0) {
+          badge.innerText = this.bookmarks.length;
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      showBookmarks() {
+        const bookmarkedArticles = this.data.articles.filter(a => this.bookmarks.includes(a.id));
+        document.getElementById('rubrik-active-title').innerHTML = `
+          <span class="w-2 h-6 custom-accent-bg rounded-full"></span> Karya Tersimpan (${bookmarkedArticles.length})
+        `;
+        
+        const gridSection = document.getElementById('articles-grid');
+        const heroSection = document.getElementById('hero-section');
+        const emptyState = document.getElementById('empty-state');
+
+        heroSection.classList.add('hidden');
+
+        if (bookmarkedArticles.length === 0) {
+          gridSection.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        let gridHTML = '';
+        bookmarkedArticles.forEach(art => {
+          gridHTML += `
+            <article class="bg-brand-darkCard border border-gray-800 rounded-xl overflow-hidden shadow-lg flex flex-col justify-between">
+              <div class="p-6 space-y-3">
+                <span class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-gray-950 text-amber-400 border border-amber-500/30">
+                  ${art.rubrik}
+                </span>
+                <h3 onclick="app.openReaderView('${art.id}')" class="text-xl font-bold font-serifHeading text-gray-100 hover:text-amber-400 transition cursor-pointer">
+                  ${art.title}
+                </h3>
+                <p class="text-gray-400 font-serifBody text-sm line-clamp-3">${art.excerpt}</p>
+              </div>
+              <div class="px-6 py-4 bg-gray-950/50 border-t border-gray-800 flex items-center justify-between">
+                <span class="text-xs text-gray-400 font-serifBody">Oleh: ${art.author}</span>
+                <button onclick="app.openReaderView('${art.id}')" class="text-amber-400 text-xs font-bold flex items-center gap-1">
+                  Baca <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </article>
+          `;
+        });
+
+        gridSection.innerHTML = gridHTML;
+        lucide.createIcons();
+      }
+
+      showHome() {
+        this.currentRubrik = "Semua";
+        document.getElementById('rubrik-active-title').innerHTML = `
+          <span class="w-2 h-6 custom-accent-bg rounded-full"></span> Semua Rubrik
+        `;
+        this.renderFilterChips();
+        this.renderContent();
+      }
+
+      // ADMIN AUTH & MODAL LOGIC
+      openAdminModal() {
+        if (this.isAdminLoggedIn) {
+          this.renderAdminDashboard();
+          document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+        } else {
+          document.getElementById('admin-login-modal').classList.remove('hidden');
+          document.getElementById('admin-pass-input').focus();
+        }
+      }
+
+      closeAdminLoginModal() {
+        document.getElementById('admin-login-modal').classList.add('hidden');
+        document.getElementById('login-error').classList.add('hidden');
+      }
+
+      handleAdminLogin(e) {
+        e.preventDefault();
+        const pass = document.getElementById('admin-pass-input').value;
+        if (pass === 'admin123') {
+          this.isAdminLoggedIn = true;
+          this.closeAdminLoginModal();
+          document.getElementById('admin-badge-btn').classList.remove('hidden');
+          this.renderAdminDashboard();
+          document.getElementById('admin-dashboard-modal').classList.remove('hidden');
+          document.getElementById('admin-pass-input').value = '';
+        } else {
+          document.getElementById('login-error').classList.remove('hidden');
+        }
+      }
+
+      logoutAdmin() {
+        this.isAdminLoggedIn = false;
+        document.getElementById('admin-badge-btn').classList.add('hidden');
+        document.getElementById('admin-dashboard-modal').classList.add('hidden');
+      }
+
+      closeAdminDashboard() {
+        document.getElementById('admin-dashboard-modal').classList.add('hidden');
+      }
+
+      // ADMIN DASHBOARD TAB SWITCHING
+      switchAdminTab(tabName) {
+        ['publish', 'manage', 'rubrik', 'settings'].forEach(t => {
+          document.getElementById(`tab-content-${t}`).classList.add('hidden');
+          const btn = document.getElementById(`tab-btn-${t}`);
+          btn.className = "w-full text-left px-4 py-3 rounded-xl bg-gray-900 text-gray-400 hover:text-white border border-gray-800 font-medium text-sm flex items-center gap-3 transition";
+        });
+
+        document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+        const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+        activeBtn.className = "w-full text-left px-4 py-3 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/30 font-medium text-sm flex items-center gap-3 transition";
+      }
+
+      renderAdminDashboard() {
+        // Update Total Articles Count
+        document.getElementById('total-articles-count').innerText = this.data.articles.length;
+
+        // Render Manage Articles List
+        const articlesList = document.getElementById('admin-articles-list');
+        let listHTML = '';
+
+        this.data.articles.forEach(art => {
+          listHTML += `
+            <div class="flex items-center justify-between p-4 bg-gray-950 border border-gray-800 rounded-xl">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-amber-400 px-2 py-0.5 rounded bg-amber-500/10 border border-amber-500/20">${art.rubrik}</span>
+                <h4 class="text-base font-bold text-gray-100 font-serifHeading mt-1">${art.title}</h4>
+                <p class="text-xs text-gray-400">Oleh: ${art.author} • ${art.date}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="app.editArticle('${art.id}')" class="p-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg">
+                  <i data-lucide="edit-3" class="w-4 h-4"></i>
+                </button>
+                <button onclick="app.deleteArticle('${art.id}')" class="p-2 text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-lg">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        });
+        articlesList.innerHTML = listHTML;
+
+        // Render Manage Rubrik List
+        const rubrikList = document.getElementById('admin-rubrik-list');
+        let rubrikHTML = '';
+        this.data.rubriks.forEach(r => {
+          if (r === "Semua") return;
+          rubrikHTML += `
+            <div class="flex items-center justify-between p-3 bg-gray-950 border border-gray-800 rounded-lg text-sm">
+              <span class="font-medium text-gray-200">${r}</span>
+              <button onclick="app.deleteRubrik('${r}')" class="text-red-400 hover:text-red-300 text-xs flex items-center gap-1">
+                <i data-lucide="x" class="w-4 h-4"></i> Hapus
+              </button>
+            </div>
+          `;
+        });
+        rubrikList.innerHTML = rubrikHTML;
+        lucide.createIcons();
+      }
+
+      // SAVE / EDIT ARTICLE
+      handleSaveArticle(e) {
+        e.preventDefault();
+        const id = document.getElementById('edit-article-id').value;
+        const title = document.getElementById('form-title').value;
+        const author = document.getElementById('form-author').value;
+        const rubrik = document.getElementById('form-rubrik').value;
+        const image = document.getElementById('form-image').value;
+        const excerpt = document.getElementById('form-excerpt').value;
+        const content = document.getElementById('form-content').value;
+
+        const dateStr = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+
+        if (id) {
+          // Update existing
+          const index = this.data.articles.findIndex(a => a.id === id);
+          if (index > -1) {
+            this.data.articles[index] = { ...this.data.articles[index], title, author, rubrik, image, excerpt, content };
+          }
+        } else {
+          // Create new
+          const newArticle = {
+            id: 'art-' + Date.now(),
+            title,
+            author,
+            rubrik,
+            date: dateStr,
+            excerpt,
+            image: image || 'https://images.unsplash.com/photo-1516979187457-637abb4f9353',
+            featured: false,
+            content
+          };
+          this.data.articles.unshift(newArticle);
+        }
+
+        this.saveData();
+        this.resetArticleForm();
+        this.switchAdminTab('manage');
+        this.renderAdminDashboard();
+      }
+
+      editArticle(id) {
+        const art = this.data.articles.find(a => a.id === id);
+        if (!art) return;
+
+        document.getElementById('edit-article-id').value = art.id;
+        document.getElementById('form-title').value = art.title;
+        document.getElementById('form-author').value = art.author;
+        document.getElementById('form-rubrik').value = art.rubrik;
+        document.getElementById('form-image').value = art.image || '';
+        document.getElementById('form-excerpt').value = art.excerpt;
+        document.getElementById('form-content').value = art.content;
+
+        this.switchAdminTab('publish');
+      }
+
+      deleteArticle(id) {
+        this.data.articles = this.data.articles.filter(a => a.id !== id);
+        this.saveData();
+        this.renderAdminDashboard();
+      }
+
+      resetArticleForm() {
+        document.getElementById('edit-article-id').value = '';
+        document.getElementById('form-title').value = '';
+        document.getElementById('form-author').value = '';
+        document.getElementById('form-image').value = '';
+        document.getElementById('form-excerpt').value = '';
+        document.getElementById('form-content').value = '';
+      }
+
+      // RUBRIK MANAGEMENT
+      handleAddRubrik() {
+        const input = document.getElementById('new-rubrik-input');
+        const val = input.value.trim();
+        if (val && !this.data.rubriks.includes(val)) {
+          this.data.rubriks.push(val);
+          input.value = '';
+          this.saveData();
+          this.renderAdminDashboard();
+        }
+      }
+
+      deleteRubrik(rubrikName) {
+        this.data.rubriks = this.data.rubriks.filter(r => r !== rubrikName);
+        this.saveData();
+        this.renderAdminDashboard();
+      }
+
+      // WEBSITE SETTINGS
+      handleSaveSettings(e) {
+        e.preventDefault();
+        this.data.siteTitle = document.getElementById('setting-title').value;
+        this.data.siteTagline = document.getElementById('setting-tagline').value;
+        this.saveData();
+        this.closeAdminDashboard();
+      }
+
+      // SEARCH LOGIC
+      toggleSearchModal() {
+        const modal = document.getElementById('search-modal');
+        modal.classList.toggle('hidden');
+        if (!modal.classList.contains('hidden')) {
+          document.getElementById('search-input').focus();
+        }
+      }
+
+      handleSearch() {
+        const query = document.getElementById('search-input').value.toLowerCase();
+        const resultsContainer = document.getElementById('search-results');
+
+        if (!query.trim()) {
+          resultsContainer.innerHTML = '';
+          return;
+        }
+
+        const matches = this.data.articles.filter(a => 
+          a.title.toLowerCase().includes(query) || 
+          a.author.toLowerCase().includes(query) ||
+          a.content.toLowerCase().includes(query)
+        );
+
+        if (matches.length === 0) {
+          resultsContainer.innerHTML = `<p class="text-xs text-gray-500 py-4 text-center font-serifBody">Tidak ditemukan karya dengan kata kunci tersebut.</p>`;
+          return;
+        }
+
+        let html = '';
+        matches.forEach(m => {
+          html += `
+            <div onclick="app.toggleSearchModal(); app.openReaderView('${m.id}')" class="p-3 bg-gray-950 border border-gray-800 rounded-lg hover:border-amber-500/50 cursor-pointer transition">
+              <span class="text-[10px] font-bold text-amber-400 uppercase">${m.rubrik}</span>
+              <h5 class="text-sm font-bold text-gray-100 font-serifHeading">${m.title}</h5>
+              <p class="text-xs text-gray-400">Oleh: ${m.author}</p>
+            </div>
+          `;
+        });
+        resultsContainer.innerHTML = html;
+      }
+
+      toggleMobileNav() {
+        document.getElementById('mobile-nav').classList.toggle('hidden');
+      }
+    }
+
+    // Initialize Global App
+    let app;
+    window.onload = function() {
+      app = new SastraApp();
+    };
+  </script>
+</body>
+</html>
